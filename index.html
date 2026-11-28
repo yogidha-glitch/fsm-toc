@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theory of Computation Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1512;
+    --panel:#152420;
+    --panel-2:#1B2D28;
+    --line:#33463E;
+    --line-soft:#243530;
+    --paper:#ECE6D6;
+    --muted:#8FA398;
+    --amber:#E8A33D;
+    --amber-dim:#7A5C2A;
+    --teal:#4FB3A9;
+    --rust:#C1502E;
+    --radius:3px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--amber); color:var(--ink);}
+
+  a{color:inherit;}
+  h1,h2,h3{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--amber);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:20px; height:1px;
+    background:var(--amber);
+    display:inline-block;
+  }
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+
+  /*header*/
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,21,18,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .headbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+    max-width:1120px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Oswald', sans-serif;
+    font-size:19px; letter-spacing:0.06em;
+    text-decoration:none; color:var(--paper);
+  }
+  .brand .dot{width:9px; height:9px; background:var(--amber); border-radius:1px; display:inline-block;}
+  nav{display:flex; gap:26px;}
+  nav a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--muted); text-decoration:none;
+    padding:6px 0; border-bottom:1px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  nav a:hover{color:var(--paper); border-color:var(--amber);}
+  @media (max-width:760px){ nav{display:none;} }
+
+  /*hero*/
+  .hero{padding:88px 0 56px;}
+  .hero h1{
+    font-size:clamp(34px, 5.4vw, 62px);
+    line-height:1.05;
+    max-width:820px;
+    font-weight:600;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--amber);
+  }
+  .hero p.lede{
+    max-width:600px;
+    margin-top:22px;
+    color:var(--muted);
+    font-size:17px;
+  }
+
+  .manifest-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    margin-top:48px;
+  }
+  @media (max-width:720px){ .manifest-row{grid-template-columns:1fr;} }
+  .manifest-card{
+    background:var(--panel);
+    padding:26px 28px 30px;
+  }
+  .manifest-card .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.16em;
+    color:var(--rust);
+  }
+  .manifest-card.solution .tag{color:var(--teal);}
+  .manifest-card h3{
+    font-size:15px; margin-top:10px; margin-bottom:12px;
+    color:var(--paper); letter-spacing:0.04em;
+  }
+  .manifest-card p{
+    color:var(--muted); font-size:14.5px; margin:0;
+  }
+  .manifest-card p strong{color:var(--paper); font-weight:500;}
+
+  /*section shell*/
+  section{padding:84px 0;}
+  section.alt{background:var(--panel);}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:24px; margin-bottom:40px; flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(24px,3vw,32px);}
+  .section-head p{color:var(--muted); max-width:420px; font-size:14.5px; margin:0;}
+
+  /*machine*/
+  .machine-grid{
+    display:grid;
+    grid-template-columns:1.05fr 1fr;
+    gap:44px;
+    align-items:start;
+  }
+  @media (max-width:880px){ .machine-grid{grid-template-columns:1fr;} }
+
+  /*timeline*/
+  .timeline{position:relative; padding-left:40px;}
+  .rail{
+    position:absolute; left:13px; top:6px; bottom:6px; width:2px;
+    background:var(--line);
+  }
+  .rail-fill{
+    position:absolute; left:0; top:0; width:100%;
+    background:var(--amber);
+    height:0%;
+    transition:height .5s cubic-bezier(.4,0,.2,1), background .3s ease;
+  }
+  .gate{
+    position:relative;
+    padding-bottom:30px;
+    opacity:0.45;
+    transition:opacity .35s ease;
+  }
+  .gate:last-of-type{padding-bottom:0;}
+  .gate.done, .gate.active{opacity:1;}
+  .badge{
+    position:absolute; left:-40px; top:0;
+    width:28px; height:28px; border-radius:50%;
+    background:var(--panel-2);
+    border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);
+    transition:all .3s ease;
+    z-index:2;
+  }
+  .gate.done .badge{border-color:var(--amber); color:var(--amber); background:var(--ink);}
+  .gate.active .badge{
+    border-color:var(--amber); background:var(--amber); color:var(--ink);
+    box-shadow:0 0 0 4px rgba(232,163,61,0.18);
+  }
+  .gate.state-cancelled .badge, .gate.state-returned .badge{
+    border-color:var(--rust); color:var(--rust); background:var(--ink);
+  }
+  .gate.state-delivered.active .badge{
+    border-color:var(--teal); background:var(--teal); color:var(--ink);
+    box-shadow:0 0 0 4px rgba(79,179,169,0.18);
+  }
+  .gate-name{
+    font-family:'Oswald', sans-serif; font-size:16px; letter-spacing:0.03em;
+    text-transform:uppercase;
+  }
+  .gate-sub{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--muted);
+    margin-top:3px;
+  }
+  .branch{
+    margin-left:0; margin-top:12px; margin-bottom:6px;
+    padding:10px 14px;
+    border:1px dashed var(--line);
+    border-left:2px solid var(--rust);
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px;
+    color:var(--muted);
+    max-width:280px;
+  }
+  .branch b{color:var(--rust); font-weight:500;}
+
+  /*console*/
+  .console{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+  }
+  .console-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+  }
+  .console-head .label{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    letter-spacing:0.14em; color:var(--muted); text-transform:uppercase;
+  }
+  .state-readout{padding:22px 20px 6px;}
+  .state-readout .k{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);
+    letter-spacing:0.14em; text-transform:uppercase;
+  }
+  .state-readout .v{
+    font-family:'Oswald', sans-serif; font-size:26px; letter-spacing:0.02em;
+    text-transform:uppercase; margin-top:4px;
+    color:var(--amber);
+    transition:color .2s ease;
+  }
+  .state-readout .v.state-delivered{color:var(--teal);}
+  .state-readout .v.state-cancelled, .state-readout .v.state-returned{color:var(--rust);}
+
+  .reset-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--muted);
+    background:transparent; border:1px solid var(--line);
+    padding:7px 12px; cursor:pointer; border-radius:var(--radius);
+    transition:all .15s ease;
+  }
+  .reset-btn:hover{color:var(--paper); border-color:var(--amber);}
+
+  .event-grid{
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:8px; padding:18px 20px 8px;
+  }
+  @media (max-width:420px){ .event-grid{grid-template-columns:1fr;} }
+  .event-btn{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    background:var(--panel); border:1px solid var(--line);
+    color:var(--paper);
+    padding:10px 12px; border-radius:var(--radius);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .event-btn .code{display:block; color:var(--muted); font-size:10.5px; margin-top:2px;}
+  .event-btn.enabled{border-color:var(--amber-dim);}
+  .event-btn.enabled:hover{border-color:var(--amber); background:rgba(232,163,61,0.08);}
+  .event-btn.disabled{opacity:0.4;}
+  .event-btn.shake{animation:shake .32s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-4px);}
+    75%{transform:translateX(4px);}
+  }
+
+  .log{
+    margin:18px 20px 20px;
+    background:var(--ink);
+    border:1px solid var(--line);
+    height:190px;
+    overflow-y:auto;
+    padding:12px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .log div{padding:2px 0; white-space:pre-wrap; word-break:break-word;}
+  .log .ok{color:var(--teal);}
+  .log .rej{color:var(--rust);}
+  .log .sys{color:var(--amber);}
+
+  @media (prefers-reduced-motion: reduce){
+    .rail-fill, .gate, .badge{transition:none !important;}
+    .event-btn.shake{animation:none !important;}
+  }
+
+  /*for spec*/
+  .spec-grid{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  @media (max-width:900px){ .spec-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:500px){ .spec-grid{grid-template-columns:1fr;} }
+  .spec-card{background:var(--ink); padding:22px 20px;}
+  .spec-card .sym{
+    font-family:'IBM Plex Mono', monospace; font-size:22px; color:var(--amber);
+  }
+  .spec-card .name{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.1em; margin-top:6px;
+  }
+  .spec-card .val{
+    margin-top:12px; font-size:13px; color:var(--paper); line-height:1.55;
+  }
+
+  /*ledger*/
+  table{
+    width:100%; border-collapse:collapse;
+    font-family:'IBM Plex Mono', monospace; font-size:13px;
+  }
+  thead th{
+    text-align:left; padding:12px 16px;
+    background:var(--panel-2);
+    color:var(--amber); font-weight:500;
+    font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:11px 16px; border-bottom:1px solid var(--line-soft);
+    color:var(--paper);
+  }
+  tbody tr:hover{background:rgba(232,163,61,0.05);}
+  tbody td.final{color:var(--teal);}
+  tbody td.term{color:var(--rust);}
+  .table-wrap{border:1px solid var(--line); overflow-x:auto;}
+
+  /*applications*/
+  .apps-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  @media (max-width:760px){ .apps-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:480px){ .apps-grid{grid-template-columns:1fr;} }
+  .app-card{background:var(--panel); padding:26px 22px;}
+  .app-card .n{font-family:'IBM Plex Mono', monospace; color:var(--amber); font-size:12px;}
+  .app-card h4{
+    margin:10px 0 8px; font-family:'Oswald', sans-serif; font-size:16px;
+    text-transform:uppercase; letter-spacing:0.02em;
+  }
+  .app-card p{margin:0; color:var(--muted); font-size:13.5px;}
+
+  /*footer*/
+  footer{
+    border-top:1px solid var(--line-soft);
+    padding:40px 0;
+  }
+  .foot-row{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:16px;
+  }
+  footer .meta{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headbar">
+    <a class="brand" href="#top"><span class="dot"></span>MANIFEST</a>
+    <nav>
+      <a href="#problem">Problem</a>
+      <a href="#machine">Machine</a>
+      <a href="#spec">Spec</a>
+      <a href="#ledger">Ledger</a>
+      <a href="#applications">Applications</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Theory of Computation Project</div>
+      <h1>An order isn't a black box.<br>It's a <em>machine</em>.</h1>
+      <p class="lede">This page runs the exact finite-state machine that tracks an order from checkout to delivery. Place one below, fire events at it, and watch it refuse to do anything the model doesn't allow.</p>
+
+      <div class="manifest-row" id="problem">
+        <div class="manifest-card">
+          <div class="tag">// PROBLEM STATEMENT</div>
+          <h3>Where does an order actually go?</h3>
+          <p>An order must move through <strong>Payment, Inventory, Packaging and Shipping</strong> in a fixed sequence — never skipping a stage, never sitting in two at once — and it may only divert to <strong>Cancelled</strong> or <strong>Returned</strong> at the points where that's genuinely valid.</p>
+        </div>
+        <div class="manifest-card solution">
+          <div class="tag">// SOLUTION</div>
+          <h3>Model it as a DFA</h3>
+          <p>Every order occupies exactly <strong>one state</strong>. Every event maps to <strong>at most one</strong> next state. Anything not defined in the transition function is rejected outright — determinism, not convention, is what keeps the order honest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MACHINE -->
+  <section id="machine" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Run the machine</h2>
+        <p>Ten events, nine states. Fire an event from the console — invalid moves get logged and refused, just like δ requires.</p>
+      </div>
+
+      <div class="machine-grid">
+
+        <!-- timeline -->
+        <div class="timeline">
+          <div class="rail"><div class="rail-fill" id="railFill"></div></div>
+
+          <div class="gate" data-state="order_placed">
+            <div class="badge">01</div>
+            <div class="gate-name">Order Placed</div>
+            <div class="gate-sub">δ(start, place_order)</div>
+            <div class="branch"><b>↳ diversion —</b> cancel is legal from here through Inventory Check.</div>
+          </div>
+
+          <div class="gate" data-state="payment">
+            <div class="badge">02</div>
+            <div class="gate-name">Payment</div>
+            <div class="gate-sub">δ(order_placed, make_payment)</div>
+          </div>
+
+          <div class="gate" data-state="inventory">
+            <div class="badge">03</div>
+            <div class="gate-name">Inventory Check</div>
+            <div class="gate-sub">δ(payment, payment_success)</div>
+          </div>
+
+          <div class="gate" data-state="packaging">
+            <div class="badge">04</div>
+            <div class="gate-name">Packaging</div>
+            <div class="gate-sub">δ(inventory, stock_available)</div>
+          </div>
+
+          <div class="gate" data-state="shipping">
+            <div class="badge">05</div>
+            <div class="gate-name">Shipping</div>
+            <div class="gate-sub">δ(packaging, pack_complete)</div>
+          </div>
+
+          <div class="gate" data-state="delivered">
+            <div class="badge">06</div>
+            <div class="gate-name">Delivered</div>
+            <div class="gate-sub">δ(shipping, dispatch) — accepting state</div>
+            <div class="branch"><b>↳ diversion —</b> return_request is only legal from here.</div>
+          </div>
+
+          <div class="gate" data-state="cancelled" id="gateCancelled" style="display:none;">
+            <div class="badge">✕</div>
+            <div class="gate-name">Cancelled</div>
+            <div class="gate-sub">accepting state — terminal</div>
+          </div>
+
+          <div class="gate" data-state="returned" id="gateReturned" style="display:none;">
+            <div class="badge">↺</div>
+            <div class="gate-name">Returned</div>
+            <div class="gate-sub">accepting state — terminal</div>
+          </div>
+        </div>
+
+        <!-- console -->
+        <div class="console">
+          <div class="console-head">
+            <span class="label">Console</span>
+            <button class="reset-btn" id="resetBtn">New order</button>
+          </div>
+
+          <div class="state-readout">
+            <div class="k">Current state</div>
+            <div class="v" id="stateVal">Start</div>
+          </div>
+
+          <div class="event-grid" id="eventGrid"></div>
+
+          <div class="log" id="log" aria-live="polite"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEC -->
+  <section id="spec">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The spec</h2>
+        <p>Formal definition of the automaton this page is running — the 5-tuple (Q, Σ, δ, q0, F).</p>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="sym">Q</div>
+          <div class="name">States</div>
+          <div class="val">Start, Order&nbsp;Placed, Payment, Inventory&nbsp;Check, Packaging, Shipping, Delivered, Cancelled, Returned</div>
+        </div>
+        <div class="spec-card">
+          <div class="sym">Σ</div>
+          <div class="name">Input alphabet</div>
+          <div class="val">place_order, make_payment, payment_success/failed, stock_available/unavailable, pack_complete, dispatch, cancel, return_request</div>
+        </div>
+        <div class="spec-card">
+          <div class="sym">δ</div>
+          <div class="name">Transition fn.</div>
+          <div class="val">One defined move per (state, event) pair — see the ledger below.</div>
+        </div>
+        <div class="spec-card">
+          <div class="sym">q₀</div>
+          <div class="name">Initial state</div>
+          <div class="val">Start</div>
+        </div>
+        <div class="spec-card">
+          <div class="sym">F</div>
+          <div class="name">Accepting states</div>
+          <div class="val">Delivered, Cancelled, Returned</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEDGER -->
+  <section id="ledger" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The ledger</h2>
+        <p>δ, written out in full — the exact table the console above is querying on every click.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Current state</th><th>Input</th><th>Next state</th></tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLICATIONS -->
+  <section id="applications">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Where else this runs</h2>
+        <p>The same 5-tuple, wearing a different label.</p>
+      </div>
+      <div class="apps-grid">
+        <div class="app-card"><div class="n">01</div><h4>Logistics &amp; supply chain</h4><p>Freight and parcel tracking systems are state machines with better branding.</p></div>
+        <div class="app-card"><div class="n">02</div><h4>Ticketing &amp; reservations</h4><p>Held → Confirmed → Checked-in → Expired is the same shape as this order.</p></div>
+        <div class="app-card"><div class="n">03</div><h4>Banking transactions</h4><p>Initiated → Authorised → Settled → Reversed, guarded by the same determinism.</p></div>
+        <div class="app-card"><div class="n">04</div><h4>IoT device state</h4><p>Idle, Active, Fault, Sleep — devices reject undefined commands exactly like δ does.</p></div>
+        <div class="app-card"><div class="n">05</div><h4>Workflow engines</h4><p>BPMN and approval chains are FSMs with a diagram tool bolted on top.</p></div>
+        <div class="app-card"><div class="n">06</div><h4>Network protocols</h4><p>TCP's handshake — SYN, SYN-ACK, ESTABLISHED — is a textbook FSM.</p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span class="brand" style="font-size:15px;"><span class="dot"></span>MANIFEST</span>
+    <span class="meta">Theory of Computation Project · Finite Automata</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const TRANSITIONS = {
+    start:      { place_order: 'order_placed' },
+    order_placed:{ make_payment: 'payment', cancel: 'cancelled' },
+    payment:    { payment_success: 'inventory', payment_failed: 'cancelled' },
+    inventory:  { stock_available: 'packaging', stock_unavailable: 'cancelled' },
+    packaging:  { pack_complete: 'shipping' },
+    shipping:   { dispatch: 'delivered' },
+    delivered:  { return_request: 'returned' },
+    cancelled:  {},
+    returned:   {}
+  };
+
+  const EVENTS = [
+    { id:'place_order',       label:'Place order' },
+    { id:'make_payment',      label:'Submit payment' },
+    { id:'payment_success',   label:'Payment succeeds' },
+    { id:'payment_failed',    label:'Payment fails' },
+    { id:'stock_available',   label:'Stock confirmed' },
+    { id:'stock_unavailable', label:'Stock unavailable' },
+    { id:'pack_complete',     label:'Finish packaging' },
+    { id:'dispatch',          label:'Dispatch package' },
+    { id:'return_request',    label:'Request return' },
+    { id:'cancel',            label:'Cancel order' }
+  ];
+
+  const STATE_LABEL = {
+    start:'Start', order_placed:'Order Placed', payment:'Payment',
+    inventory:'Inventory Check', packaging:'Packaging', shipping:'Shipping',
+    delivered:'Delivered', cancelled:'Cancelled', returned:'Returned'
+  };
+
+  const GATE_ORDER = ['order_placed','payment','inventory','packaging','shipping','delivered'];
+
+  let current = 'start';
+
+  const stateVal   = document.getElementById('stateVal');
+  const eventGrid  = document.getElementById('eventGrid');
+  const logEl      = document.getElementById('log');
+  const railFill   = document.getElementById('railFill');
+  const gateCancelled = document.getElementById('gateCancelled');
+  const gateReturned  = document.getElementById('gateReturned');
+  const ledgerBody = document.getElementById('ledgerBody');
+
+  // build event buttons
+  EVENTS.forEach(ev => {
+    const btn = document.createElement('button');
+    btn.className = 'event-btn';
+    btn.dataset.event = ev.id;
+    btn.innerHTML = ev.label + '<span class="code">' + ev.id + '</span>';
+    btn.addEventListener('click', () => fire(ev.id));
+    eventGrid.appendChild(btn);
+  });
+
+  // build ledger
+  const ROWS = [
+    ['Start','place_order','Order Placed'],
+    ['Order Placed','make_payment','Payment'],
+    ['Order Placed','cancel','Cancelled'],
+    ['Payment','payment_success','Inventory Check'],
+    ['Payment','payment_failed','Cancelled'],
+    ['Inventory Check','stock_available','Packaging'],
+    ['Inventory Check','stock_unavailable','Cancelled'],
+    ['Packaging','pack_complete','Shipping'],
+    ['Shipping','dispatch','Delivered'],
+    ['Delivered','return_request','Returned']
+  ];
+  ROWS.forEach(r => {
+    const tr = document.createElement('tr');
+    const cls = r[2] === 'Delivered' ? 'final' : (r[2] === 'Cancelled' || r[2] === 'Returned' ? 'term' : '');
+    tr.innerHTML = '<td>'+r[0]+'</td><td>'+r[1]+'</td><td class="'+cls+'">'+r[2]+'</td>';
+    ledgerBody.appendChild(tr);
+  });
+
+  function log(msg, cls){
+    const line = document.createElement('div');
+    if(cls) line.className = cls;
+    const t = new Date().toLocaleTimeString([], {hour12:false});
+    line.textContent = '['+t+']  ' + msg;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function render(){
+    stateVal.textContent = STATE_LABEL[current];
+    stateVal.className = 'v state-' + current;
+
+    // gates
+    document.querySelectorAll('.gate[data-state]').forEach(g => {
+      const st = g.dataset.state;
+      g.classList.remove('active','done');
+      if (GATE_ORDER.includes(st)) {
+        const idx = GATE_ORDER.indexOf(st);
+        const curIdx = GATE_ORDER.indexOf(current);
+        if (current === st) g.classList.add('active');
+        else if (curIdx > idx) g.classList.add('done');
+      } else {
+        if (current === st) g.classList.add('active','done');
+      }
+    });
+
+    // rail fill
+    if (GATE_ORDER.includes(current)) {
+      const idx = GATE_ORDER.indexOf(current);
+      const pct = ((idx) / (GATE_ORDER.length - 1)) * 100;
+      railFill.style.height = pct + '%';
+      railFill.style.background = current === 'delivered' ? 'var(--teal)' : 'var(--amber)';
+    } else if (current === 'cancelled' || current === 'returned') {
+      railFill.style.background = 'var(--rust)';
+    }
+
+    gateCancelled.style.display = current === 'cancelled' ? 'block' : 'none';
+    gateReturned.style.display  = current === 'returned' ? 'block' : 'none';
+
+    // buttons
+    document.querySelectorAll('.event-btn').forEach(btn => {
+      const ev = btn.dataset.event;
+      const valid = !!(TRANSITIONS[current] && TRANSITIONS[current][ev]);
+      btn.classList.toggle('enabled', valid);
+      btn.classList.toggle('disabled', !valid);
+    });
+  }
+
+  function fire(ev){
+    const next = TRANSITIONS[current] && TRANSITIONS[current][ev];
+    const btn = document.querySelector('.event-btn[data-event="'+ev+'"]');
+    if (next) {
+      log('δ(' + STATE_LABEL[current] + ', ' + ev + ')  →  ' + STATE_LABEL[next], 'ok');
+      current = next;
+      render();
+    } else {
+      log('REJECTED — δ(' + STATE_LABEL[current] + ', ' + ev + ') is undefined', 'rej');
+      if (btn) {
+        btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+      }
+    }
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    current = 'start';
+    log('— new order opened —', 'sys');
+    render();
+  });
+
+  log('— order opened, awaiting first event —', 'sys');
+  render();
+})();
+</script>
+
+</body>
+</html>
